@@ -78,9 +78,14 @@ prompt = ChatPromptTemplate.from_messages([
 # Creating chain
 chain = {"question": RunnablePassthrough(), "context": retriever | format_docs} | prompt | model | parser
 
-# Trial run
-query = input("question: ")
+# # Trial run
+# query = input("question: ")
 
-response = chain.invoke(query)
+# response = chain.invoke(query)
 
-print(response)
+# print(response)
+
+@app.post("/ask", response_model=AnswerResponse)
+def ask_question(req: QueryRequest):
+    answer = chain.invoke(req.query)
+    return AnswerResponse(status="200", result=answer)
