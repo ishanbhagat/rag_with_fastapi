@@ -11,13 +11,13 @@ from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from pydantic import BaseModel, Field
 
-# Load environment variables, basically external APIs
+# Load environment variables, essentially external APIs
 load_dotenv()
 
 # Create FastAPI object
 app = FastAPI(
     title="rag_application",
-    description="load data from a pdf and have llm generate output based on that data from pdf, simply basic pdf rag pipeline using fastapi."
+    description="load data from a pdf and have llm generate output based on that data from pdf, simply basic pdf rag pipeline using fastapi. "
 )
 
 # pydantic classes for validation
@@ -28,48 +28,48 @@ class AnswerResponse(BaseModel):
     status: str
     result: str
 
-# Loading PDF as python list of Document
+# Loading PDF as a list of Document objects
 PDF_PATH="data/sample.pdf"
 loader = PyPDFLoader(PDF_PATH)
 docs = loader.load()
 
-# Splitting the Document in chunks
+# Splitting the Document into chunks
 splitter = RecursiveCharacterTextSplitter(
     chunk_size=500,
     chunk_overlap=50
 )
 chunks = splitter.split_documents(docs)
 
-# Embedding models
+# Embedding models using HuggingFaceEmbeddings
 embeddings = HuggingFaceEmbeddings(
     model="sentence-transformers/all-MiniLM-L6-v2"
 )
 
-# Creating vector store using embedding model and document chunks
+# Creating a vector store using the embedding model and document chunks
 vector_store = InMemoryVectorStore.from_documents(
     embedding=embeddings,
     documents=chunks
 )
 
-# Creating retriever using the vector_store
+# Creating a retriever using the vector store
 retriever = vector_store.as_retriever(
-    search_tpye="similarity",
+    search_type="similarity",
     search_kwargs={"k": 2}
 )
 
-# Creating Model client
+# Creating a model client using ChatGoogleGenerativeAI
 model = ChatGoogleGenerativeAI(
     model="gemini-3.5-flash-lite"
 )
 
-# Creating parser
+# Creating a parser using StrOutputParser
 parser = StrOutputParser()
 
-# Formating the document objects so that the prompt get the content only and not metadata
+# Formatting the document objects so that the prompt gets the content only and not metadata
 def format_docs(documents):
     return "\n\n".join(doc.page_content for doc in documents)
 
-# Creating the prompt
+# Creating the prompt template using ChatPromptTemplate
 prompt = ChatPromptTemplate.from_messages([
     ("system", "you have to generate the response based on the context given only."),
     ("human", "context: {context}\n question: {question}")
@@ -80,9 +80,7 @@ chain = {"question": RunnablePassthrough(), "context": retriever | format_docs} 
 
 # # Trial run
 # query = input("question: ")
-
 # response = chain.invoke(query)
-
 # print(response)
 
 @app.post("/ask", response_model=AnswerResponse)
