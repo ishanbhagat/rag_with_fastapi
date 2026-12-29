@@ -6,8 +6,9 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnablePassthrough
 from langchain_core.vectorstores import InMemoryVectorStore
-from langchain_google_genai import ChatGoogleGenerativeAI
-from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_google_genai import ChatGoogleGenerativeAI, GoogleGenerativeAIEmbeddings
+
+# from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from pydantic import BaseModel, Field
 
@@ -40,9 +41,9 @@ splitter = RecursiveCharacterTextSplitter(
 )
 chunks = splitter.split_documents(docs)
 
-# Embedding models using HuggingFaceEmbeddings
-embeddings = HuggingFaceEmbeddings(
-    model="sentence-transformers/all-MiniLM-L6-v2"
+# Embedding models using GoogleGenerativeAIEmbeddings
+embeddings = GoogleGenerativeAIEmbeddings(
+    model="gemini-embedding-001"
 )
 
 # Creating a vector store using the embedding model and document chunks
@@ -83,6 +84,12 @@ chain = {"question": RunnablePassthrough(), "context": retriever | format_docs} 
 # response = chain.invoke(query)
 # print(response)
 
+# Created the health endpoint
+@app.get("/health")
+def health_check():
+    return {"status": "healthy"}
+
+# Created the ask endpoint 
 @app.post("/ask", response_model=AnswerResponse)
 def ask_question(req: QueryRequest):
     answer = chain.invoke(req.query)
