@@ -9,3 +9,5 @@ langchain-text-splitters
 # langchain-huggingface
 # sentence-transformers
 langchain-google-genai
+streamlit
+requests
