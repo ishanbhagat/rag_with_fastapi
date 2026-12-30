@@ -4,6 +4,12 @@ A small Retrieval-Augmented Generation (RAG) API built with FastAPI. It loads a
 PDF, splits its text into chunks, embeds the chunks locally, and uses Google
 Gemini to answer questions using the retrieved context.
 
+## Live deployment
+
+- [Frontend (Streamlit)](https://rag-with-fastapi-frontend-latest.onrender.com/)
+- [Backend (FastAPI)](https://rag-with-fastapi-latest.onrender.com/)
+- [Interactive API documentation](https://rag-with-fastapi-latest.onrender.com/docs)
+
 ## Requirements
 
 - Python 3.13 or newer
@@ -67,4 +73,12 @@ The response contains a status and the generated answer:
   "status": "200",
   "result": "The answer based on the PDF contents."
 }
+```
+
+To ask the deployed backend the same way:
+
+```bash
+curl -X POST https://rag-with-fastapi-latest.onrender.com/ask \
+  -H "Content-Type: application/json" \
+  -d '{"query":"What is this document about?"}'
 ```
